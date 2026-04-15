@@ -2,7 +2,9 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Astonia Elite | The Masterpiece</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,6 +28,7 @@ body{
   background:#000;
   color:#fff;
   overflow-x:hidden;
+  -webkit-font-smoothing: antialiased; /* Safari text fix */
 }
 
 #particles-js {
@@ -126,6 +129,7 @@ header {
   padding: 0 5%;
   display: flex; align-items: center;
   backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px); /* Safari Fix */
   background: rgba(0,0,0,0.5);
   border-bottom: 1px solid rgba(212, 175, 55, 0.1);
   z-index: 999;
@@ -144,6 +148,7 @@ header {
   position: fixed; top: 0; height: 100vh;
   background: rgba(0, 0, 0, 0.95);
   backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px); /* Safari Fix */
   z-index: 10000;
   transition: 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   padding: 40px;
@@ -307,7 +312,7 @@ header {
   height: 75px;
   background: rgba(10, 10, 10, 0.8);
   backdrop-filter: blur(25px) saturate(200%);
-  -webkit-backdrop-filter: blur(25px) saturate(200%);
+  -webkit-backdrop-filter: blur(25px) saturate(200%); /* Safari Fix */
   border: 1px solid rgba(212, 175, 55, 0.3);
   border-radius: 24px;
   display: flex;
@@ -574,21 +579,26 @@ header {
   </div>
 </footer>
 
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 
 <script>
-const firebaseConfig = {
-  apiKey: "AIzaSyASo-KqQ7KEHo8E5MqVDscdznDTm6BAmCQ",
-  authDomain: "asntonia.firebaseapp.com",
-  projectId: "asntonia",
-  storageBucket: "asntonia.firebasestorage.app",
-  messagingSenderId: "245152945862",
-  appId: "1:245152945862:web:fc478f06d85fb83e9c7",
-  measurementId: "G-VZ18RJ4TZX"
-};
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
+// Wait for scripts to load
+window.addEventListener('load', () => {
+    const firebaseConfig = {
+      apiKey: "AIzaSyASo-KqQ7KEHo8E5MqVDscdznDTm6BAmCQ",
+      authDomain: "asntonia.firebaseapp.com",
+      projectId: "asntonia",
+      storageBucket: "asntonia.firebasestorage.app",
+      messagingSenderId: "245152945862",
+      appId: "1:245152945862:web:fc478f06d85fb83e9c7",
+      measurementId: "G-VZ18RJ4TZX"
+    };
+    if (typeof firebase !== 'undefined') {
+        firebase.initializeApp(firebaseConfig);
+        window.db = firebase.firestore();
+    }
+});
 
 // Particles
 const container = document.getElementById('particles-js');
@@ -604,8 +614,11 @@ for(let i=0; i<60; i++) {
 // Loader
 window.addEventListener('load', () => {
   setTimeout(() => {
-    document.getElementById('loader').style.opacity = '0';
-    setTimeout(() => { document.getElementById('loader').style.visibility = 'hidden'; }, 1000);
+    const loader = document.getElementById('loader');
+    if(loader) {
+        loader.style.opacity = '0';
+        setTimeout(() => { loader.style.visibility = 'hidden'; }, 1000);
+    }
   }, 2000);
 });
 
@@ -646,7 +659,7 @@ window.addEventListener('scroll', () => {
   });
 });
 
-// LUXURY DATA - Updated with New Symmetrical Categories
+// LUXURY DATA
 const luxuryData = {
   'WATCHES': [
     {name:'Royal Tourbillon', price:250000, img:'https://images.unsplash.com/photo-1523170335258-f5ed11844a49?q=80&w=600'},
@@ -693,7 +706,6 @@ const luxuryData = {
   ]
 };
 
-// Initial Category Render with 10 Symmetrical Categories
 function initCategories() {
   const catGrid = document.getElementById('categoryGrid');
   const categories = [
@@ -778,19 +790,21 @@ function resetTilt(el) { el.style.transform = 'none'; }
 const mBanner = document.getElementById('modernBanner');
 const mFlare = document.getElementById('bannerFlare');
 
-mBanner.addEventListener('mousemove', (e) => {
-  const rect = mBanner.getBoundingClientRect();
-  const x = e.clientX - rect.left;
-  const y = e.clientY - rect.top;
-  const rotateX = ((y - rect.height/2) / rect.height) * -20;
-  const rotateY = ((x - rect.width/2) / rect.width) * 20;
-  mBanner.style.transform = `perspective(2000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
-  mFlare.style.left = x + 'px';
-  mFlare.style.top = y + 'px';
-});
-mBanner.addEventListener('mouseleave', () => {
-  mBanner.style.transform = `perspective(2000px) rotateX(0deg) rotateY(0deg)`;
-});
+if(mBanner) {
+    mBanner.addEventListener('mousemove', (e) => {
+      const rect = mBanner.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const rotateX = ((y - rect.height/2) / rect.height) * -20;
+      const rotateY = ((x - rect.width/2) / rect.width) * 20;
+      mBanner.style.transform = `perspective(2000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+      mFlare.style.left = x + 'px';
+      mFlare.style.top = y + 'px';
+    });
+    mBanner.addEventListener('mouseleave', () => {
+      mBanner.style.transform = `perspective(2000px) rotateX(0deg) rotateY(0deg)`;
+    });
+}
 
 const toggleMenu = () => {
   document.getElementById('sideMenu').classList.toggle('active');
@@ -822,7 +836,10 @@ function handleNav(el, type, index) {
     document.getElementById('profileFloat').classList.add('active');
   }
 
-  if (window.navigator.vibrate) window.navigator.vibrate(10);
+  // Safari Vibration Fix
+  if (typeof window.navigator.vibrate === 'function') {
+      try { window.navigator.vibrate(10); } catch (e) {}
+  }
 }
 
 document.addEventListener('mousedown', (e) => {
@@ -866,14 +883,19 @@ function addToCart(name, price) {
   if(!document.getElementById('cartSidebar').classList.contains('active')) toggleCart();
 }
 function removeFromCart(i) { cart.splice(i, 1); updateCart(); }
+
 function checkout() {
   if (cart.length === 0) return alert("Cart empty");
-  db.collection("orders").add({
-    items: cart, total: cart.reduce((a, b) => a + b.price, 0), time: new Date().toLocaleString()
-  }).then(() => {
-    alert("Order Saved!");
-    cart = []; updateCart(); toggleCart();
-  });
+  if (window.db) {
+      window.db.collection("orders").add({
+        items: cart, total: cart.reduce((a, b) => a + b.price, 0), time: new Date().toLocaleString()
+      }).then(() => {
+        alert("Order Saved!");
+        cart = []; updateCart(); toggleCart();
+      }).catch(err => alert("Error: " + err.message));
+  } else {
+      alert("Firebase not loaded yet. Please wait.");
+  }
 }
 </script>
 </body>
